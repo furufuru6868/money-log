@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3579df">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MONEY LOG</title>
+<style>
+:root{
+  --blue:#3579df;
+  --light:#edf3fc;
+  --bg:#f2f5fa;
+  --white:#fff;
+  --text:#20304a;
+  --muted:#8390a1;
+  --red:#e66b72;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  padding-bottom:110px;
+}
+header{
+  max-width:600px;
+  margin:auto;
+  padding:24px 20px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{
+  font-size:26px;
+  font-weight:900;
+  letter-spacing:1px;
+  color:var(--blue);
+}
+.version{font-size:11px;color:var(--muted)}
+main{max-width:600px;margin:auto;padding:12px 16px}
+.page{display:none}
+.page.active{display:block}
+.card{
+  background:white;
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:0 4px 18px #20304a07;
+}
+.hero{
+  background:linear-gradient(135deg,#438af0,#245fc1);
+  color:white;
+  padding:24px;
+}
+.hero .small{color:#dceaff}
+.small{font-size:12px;color:var(--muted)}
+.big{font-size:32px;font-weight:800;margin:10px 0}
+h2{font-size:19px;margin:0 0 16px}
+h3{font-size:15px;margin:0 0 12px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.amount{font-size:22px;font-weight:800;margin-top:8px;overflow-wrap:anywhere}
+.blue{color:var(--blue)}
+.red{color:var(--red)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.btn{
+  width:100%;
+  background:var(--blue);
+  color:white;
+  padding:15px;
+  border-radius:13px;
+  font-weight:700;
+  margin-top:10px;
+}
+.secondary{
+  background:var(--light);
+  color:var(--blue);
+}
+.danger{background:#fff0f0;color:var(--red)}
+.monthbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+  font-weight:700;
+}
+.arrow{
+  background:white;
+  color:var(--blue);
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  font-size:22px;
+}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  margin:16px 0 7px;
+}
+input,select,textarea{
+  width:100%;
+  min-width:0;
+  padding:13px;
+  border:1px solid #dce4ee;
+  border-radius:11px;
+  background:#f9fbfe;
+  color:var(--text);
+  font-size:16px;
+}
+textarea{resize:vertical;min-height:80px}
+.types{display:flex;gap:10px}
+.type{
+  flex:1;
+  padding:14px;
+  border-radius:12px;
+  background:var(--light);
+  color:var(--muted);
+  font-weight:700;
+}
+.type.selected{
+  background:var(--blue);
+  color:white;
+}
+.type.expense.selected{background:var(--red)}
+.record{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid #edf1f6;
+}
+.record:last-child{border-bottom:0}
+.recordicon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  background:var(--light);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.recordbody{flex:1;min-width:0;overflow-wrap:anywhere}
+.recordname{font-weight:700;font-size:14px}
+.recordamount{font-size:15px;font-weight:800}
+.actions{display:flex;gap:10px;margin-top:8px}
+.actions button{
+  background:none;
+  color:var(--blue);
+  font-size:12px;
+  padding:3px 0;
+}
+.actions .delete{color:var(--red)}
+.empty{
+  color:var(--muted);
+  font-size:14px;
+  text-align:center;
+  padding:24px 0;
+}
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:3px;
+}
+.week{
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  padding:8px 0;
+}
+.day{
+  min-height:63px;
+  border-radius:9px;
+  background:#f5f8fc;
+  color:var(--text);
+  padding:5px 1px;
+  text-align:center;
+  font-size:13px;
+  overflow:hidden;
+}
+.day.selected{
+  outline:2px solid var(--blue);
+  background:#e6efff;
+}
+.day.today{font-weight:900;color:var(--blue)}
+.dayamount{
+  font-size:9px;
+  margin-top:6px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.blank{background:transparent}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:white;
+  display:flex;
+  justify-content:center;
+  padding:10px 4px calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid #e2e9f2;
+  z-index:10;
+}
+nav button{
+  width:20%;
+  max-width:120px;
+  background:none;
+  color:var(--muted);
+  font-size:10px;
+}
+nav button.active{color:var(--blue);font-weight:800}
+.navicon{display:block;font-size:23px;margin-bottom:4px}
+.category{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid #edf1f6;
+  font-size:14px;
+}
+.category button{
+  background:#fff0f0;
+  color:var(--red);
+  padding:6px 10px;
+  border-radius:8px;
+}
+.note{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.8;
+}
+#status{
+  font-size:12px;
+  color:var(--red);
+  padding:0 16px;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MONEY LOG</div>
+  <div class="version">Ver.0.1</div>
+</header>
+<div id="status">読み込み中...</div>
+
+<main>
+
+<section id="home" class="page active">
+  <div class="monthbar">
+    <button class="arrow" onclick="moveMonth(-1)">‹</button>
+    <span id="homeMonth"></span>
+    <button class="arrow" onclick="moveMonth(1)">›</button>
+  </div>
+
+  <div class="card hero">
+    <div class="small">月間収支</div>
+    <div class="big" id="monthNet">¥0</div>
+    <div class="small">収入 − 支出</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="small">↙ 今月の収入</div>
+      <div class="amount blue" id="monthIncome">¥0</div>
+    </div>
+    <div class="card">
+      <div class="small">↗ 今月の支出</div>
+      <div class="amount red" id="monthExpense">¥0</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="small" id="yearLabel">年間収支</div>
+      <div class="amount" id="yearNet">¥0</div>
+    </div>
+    <div class="card">
+      <div class="small">累計収支</div>
+      <div class="amount" id="allNet">¥0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>最近の記録</h3>
+    <div id="recentRecords"></div>
+    <button class="btn" onclick="newEntry()">＋ 収入・支出を登録</button>
+  </div>
+</section>
+
+<section id="calendarPage" class="page">
+  <div class="monthbar">
+    <button class="arrow" onclick="moveMonth(-1)">‹</button>
+    <span id="calendarMonth"></span>
+    <button class="arrow" onclick="moveMonth(1)">›</button>
+  </div>
+  <div class="card">
+    <div class="calendar" id="calendar"></div>
+  </div>
+  <div class="card">
+    <h3 id="dayTitle">日別の記録</h3>
+    <div id="dayRecords"></div>
+    <button class="btn" onclick="newEntry(selectedDay)">＋ この日の記録を追加</button>
+  </div>
+</section>
+
+<section id="entry" class="page">
+  <div class="card">
+    <h2 id="entryTitle">収入・支出を登録</h2>
+    <form id="entryForm">
+      <div class="types">
+        <button type="button" id="expenseBtn" class="type expense selected" onclick="setType('expense')">支出</button>
+        <button type="button" id="incomeBtn" class="type" onclick="setType('income')">収入</button>
+      </div>
+
+      <label>金額（円）</label>
+      <input id="entryAmount" type="number" inputmode="numeric" min="1" max="999999999999" step="1" placeholder="0" required>
+
+      <label>日付</label>
+      <input id="entryDate" type="date" required>
+
+      <label>カテゴリ</label>
+      <select id="entryCategory" required></select>
+
+      <label>内容</label>
+      <input id="entryName" maxlength="100" placeholder="例：ランチ、コンビニ">
+
+      <label>メモ</label>
+      <textarea id="entryMemo" maxlength="1000" placeholder="自由に記入"></textarea>
+
+      <button class="btn" type="submit">保存する</button>
+      <button class="btn secondary" type="button" onclick="show('home')">キャンセル</button>
+    </form>
+  </div>
+</section>
+
+<section id="recordsPage" class="page">
+  <div class="card">
+    <h2>すべての記録</h2>
+    <div id="allRecords"></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="card">
+    <h2>カテゴリ管理</h2>
+    <label>種類</label>
+    <select id="categoryType" onchange="renderCategories()">
+      <option value="expense">支出</option>
+      <option value="income">収入</option>
+    </select>
+    <label>新しいカテゴリ名</label>
+    <input id="newCategory" maxlength="40" placeholder="例：ゴルフ">
+    <button class="btn" onclick="addCategory()">カテゴリを追加</button>
+    <div id="categoryList" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card">
+    <h2>データ管理</h2>
+    <button class="btn" onclick="backup()">バックアップを保存</button>
+    <button class="btn secondary" onclick="document.getElementById('restoreFile').click()">バックアップから復元</button>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden style="display:none">
+    <p class="note">
+      データは端末内に保存されます。
+      端末変更やブラウザデータの削除に備え、
+      定期的にバックアップしてください。
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>MONEY LOG Ver.0.1</h3>
+    <p class="note">Personal Finance App<br>White & Blue Edition</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button data-page="home" class="active" onclick="show('home')">
+    <span class="navicon">⌂</span>ホーム
+  </button>
+  <button data-page="calendarPage" onclick="show('calendarPage')">
+    <span class="navicon">▦</span>カレンダー
+  </button>
+  <button data-page="entry" onclick="newEntry()">
+    <span class="navicon">⊕</span>登録
+  </button>
+  <button data-page="recordsPage" onclick="show('recordsPage')">
+    <span class="navicon">☷</span>履歴
+  </button>
+  <button data-page="settings" onclick="show('settings')">
+    <span class="navicon">⚙</span>設定
+  </button>
+</nav>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const defaultState = () => ({
+  schemaVersion:1,
+  records:[],
+  categories:{
+    expense:[
+      "食費","外食","カフェ","日用品",
+      "住居費","水道光熱費","通信費",
+      "交通費","ガソリン","交際費",
+      "趣味・娯楽","衣服・美容",
+      "医療費","旅行","サブスク",
+      "保険","税金","その他"
+    ],
+    income:[
+      "給与","賞与","副業",
+      "臨時収入","その他"
+    ]
+  }
+});
+
+let state = defaultState();
+let db = null;
+let ready = false;
+let busy = false;
+let editingId = null;
+let entryType = "expense";
+let cursor = new Date();
+cursor.setDate(1);
+
+function dateStr(d){
+  return d.getFullYear()+"-"+
+    String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");
+}
+
+function today(){
+  return dateStr(new Date());
+}
+
+let selectedDay = today();
+
+function validDate(s){
+  if(typeof s!=="string" ||
+     !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s+"T00:00:00");
+  return Number.isFinite(d.getTime()) && dateStr(d)===s;
+}
+
+function uid(){
+  return globalThis.crypto?.randomUUID?.() ||
+    Date.now()+"-"+Math.random().toString(36).slice(2);
+}
+
+function validState(s){
+  if(!s || s.schemaVersion!==1 ||
+     !Array.isArray(s.records) || !s.categories) return false;
+
+  for(const t of ["expense","income"]){
+    const a=s.categories[t];
+    if(!Array.isArray(a) || !a.length ||
+       a.some(v=>typeof v!=="string" || !v.trim() || v.length>40) ||
+       new Set(a).size!==a.length) return false;
+  }
+
+  const ids=new Set();
+
+  for(const r of s.records){
+    if(!r || typeof r.id!=="string" || ids.has(r.id) ||
+       !["income","expense"].includes(r.type) ||
+       !Number.isSafeInteger(r.amount) ||
+       r.amount<=0 || r.amount>999999999999 ||
+       !validDate(r.date) ||
+       typeof r.category!=="string" ||
+       !s.categories[r.type].includes(r.category) ||
+       typeof r.name!=="string" ||
+       typeof r.memo!=="string") return false;
+    ids.add(r.id);
+  }
+
+  return true;
+}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("money_log",1);
+    req.onupgradeneeded=()=>{
+      const database=req.result;
+      if(!database.objectStoreNames.contains("data")){
+        database.createObjectStore("data");
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+    req.onblocked=()=>reject(new Error("DB blocked"));
+  });
+}
+
+function readState(){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("data","readonly");
+    const req=tx.objectStore("data").get("state");
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function writeState(next){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("data","readwrite");
+    tx.objectStore("data").put(next,"state");
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+
+async function save(next){
+  if(!ready || busy){
+    alert("保存準備中です。少し待ってください。");
+    return false;
+  }
+
+  if(!validState(next)){
+    alert("データの形式が正しくありません。");
+    return false;
+  }
+
+  busy=true;
+  try{
+    await writeState(next);
+    state=next;
+    render();
+    return true;
+  }catch(e){
+    alert("保存できませんでした。端末の空き容量などを確認してください。");
+    return false;
+  }finally{
+    busy=false;
+  }
+}
+
+function clone(){
+  return JSON.parse(JSON.stringify(state));
+}
+
+function yen(n){
+  return (n<0?"−":"")+"¥"+Math.abs(n).toLocaleString("ja-JP");
+}
+
+function signed(n){
+  return (n>0?"+":"")+yen(n);
+}
+
+function totals(records){
+  let income=0,expense=0;
+  for(const r of records){
+    if(r.type==="income") income+=r.amount;
+    else expense+=r.amount;
+  }
+  return {income,expense,net:income-expense};
+}
+
+function setNet(id,n){
+  $(id).textContent=signed(n);
+  $(id).style.color=n<0?"#e66b72":n>0?"#3579df":"#20304a";
+}
+
+function monthKey(){
+  return dateStr(cursor).slice(0,7);
+}
+
+function monthTitle(){
+  return cursor.getFullYear()+"年"+(cursor.getMonth()+1)+"月";
+}
+
+function moveMonth(n){
+  cursor.setMonth(cursor.getMonth()+n);
+  selectedDay=dateStr(cursor);
+  render();
+}
+
+function show(id){
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.toggle("active",p.id===id);
+  });
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===id);
+  });
+  window.scrollTo(0,0);
+  render();
+}
+
+function setType(type,category){
+  entryType=type;
+  $("expenseBtn").classList.toggle("selected",type==="expense");
+  $("incomeBtn").classList.toggle("selected",type==="income");
+  const select=$("entryCategory");
+  select.replaceChildren();
+
+  state.categories[type].forEach(c=>{
+    const opt=document.createElement("option");
+    opt.value=c;
+    opt.textContent=c;
+    select.appendChild(opt);
+  });
+
+  if(category) select.value=category;
+}
+
+function newEntry(date=today()){
+  editingId=null;
+  $("entryForm").reset();
+  $("entryTitle").textContent="収入・支出を登録";
+  $("entryDate").value=date;
+  setType("expense");
+  show("entry");
+}
+
+function editRecord(id){
+  const r=state.records.find(x=>x.id===id);
+  if(!r)return;
+
+  editingId=id;
+  $("entryTitle").textContent="記録を編集";
+  $("entryAmount").value=r.amount;
+  $("entryDate").value=r.date;
+  $("entryName").value=r.name;
+  $("entryMemo").value=r.memo;
+  setType(r.type,r.category);
+  show("entry");
+}
+
+$("entryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!ready || busy)return;
+
+  const amount=Number($("entryAmount").value);
+  const date=$("entryDate").value;
+
+  if(!Number.isSafeInteger(amount) ||
+     amount<=0 || amount>999999999999 ||
+     !validDate(date)){
+    alert("金額と日付を正しく入力してください。");
+    return;
+  }
+
+  const next=clone();
+  const record={
+    id:editingId || uid(),
+    type:entryType,
+    amount,
+    date,
+    category:$("entryCategory").value,
+    name:$("entryName").value.trim(),
+    memo:$("entryMemo").value.trim()
+  };
+
+  if(editingId){
+    const i=next.records.findIndex(r=>r.id===editingId);
+    if(i<0)return;
+    next.records[i]=record;
+  }else{
+    next.records.push(record);
+  }
+
+  if(await save(next)){
+    editingId=null;
+    cursor=new Date(date+"T00:00:00");
+    cursor.setDate(1);
+    selectedDay=date;
+    show("home");
+  }
+});
+
+async function deleteRecord(id){
+  if(!confirm("この記録を削除しますか？"))return;
+  const next=clone();
+  next.records=next.records.filter(r=>r.id!==id);
+  await save(next);
+}
+
+function element(tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+
+function sorted(records){
+  return [...records].reverse().sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+function categoryIcon(category,type){
+  if(type==="income")return "💰";
+  const icons={
+    "食費":"🍚","外食":"🍴","カフェ":"☕",
+    "日用品":"🛍️","住居費":"🏠",
+    "水道光熱費":"💡","通信費":"📱",
+    "交通費":"🚃","ガソリン":"⛽",
+    "交際費":"🤝","趣味・娯楽":"🎮",
+    "衣服・美容":"👕","医療費":"🏥",
+    "旅行":"✈️","サブスク":"🔄",
+    "ゴルフ":"⛳"
+  };
+  return icons[category] || "💳";
+}
+
+function renderList(id,records){
+  const root=$(id);
+  root.replaceChildren();
+
+  if(!records.length){
+    root.appendChild(element("div","まだ記録がありません","empty"));
+    return;
+  }
+
+  records.forEach(r=>{
+    const row=element("div",undefined,"record");
+    const icon=element("div",categoryIcon(r.category,r.type),"recordicon");
+    const body=element("div",undefined,"recordbody");
+
+    body.appendChild(element("div",r.name || r.category,"recordname"));
+    body.appendChild(element("div",r.date+" ・ "+r.category,"small"));
+
+    if(r.memo){
+      body.appendChild(element("div",r.memo,"small"));
+    }
+
+    const actions=element("div",undefined,"actions");
+    const edit=element("button","編集");
+    edit.onclick=()=>editRecord(r.id);
+    const del=element("button","削除","delete");
+    del.onclick=()=>deleteRecord(r.id);
+    actions.append(edit,del);
+    body.appendChild(actions);
+
+    const amount=element(
+      "div",
+      (r.type==="income"?"+":"−")+yen(r.amount),
+      "recordamount "+(r.type==="income"?"blue":"red")
+    );
+
+    row.append(icon,body,amount);
+    root.appendChild(row);
+  });
+}
+
+function renderHome(){
+  $("homeMonth").textContent=monthTitle();
+
+  const month=state.records.filter(r=>r.date.startsWith(monthKey()));
+  const year=state.records.filter(r=>r.date.startsWith(String(cursor.getFullYear())+"-"));
+
+  const m=totals(month);
+  const y=totals(year);
+  const a=totals(state.records);
+
+  $("monthNet").textContent=signed(m.net);
+  $("monthIncome").textContent=yen(m.income);
+  $("monthExpense").textContent=yen(m.expense);
+  $("yearLabel").textContent=cursor.getFullYear()+"年の収支";
+  setNet("yearNet",y.net);
+  setNet("allNet",a.net);
+
+  renderList("recentRecords",sorted(month).slice(0,5));
+}
+
+function renderCalendar(){
+  $("calendarMonth").textContent=monthTitle();
+
+  const root=$("calendar");
+  root.replaceChildren();
+
+  ["日","月","火","水","木","金","土"].forEach(w=>{
+    root.appendChild(element("div",w,"week"));
+  });
+
+  const year=cursor.getFullYear();
+  const month=cursor.getMonth();
+  const first=new Date(year,month,1).getDay();
+  const last=new Date(year,month+1,0).getDate();
+
+  for(let i=0;i<first;i++){
+    root.appendChild(element("div",undefined,"blank"));
+  }
+
+  for(let day=1;day<=last;day++){
+    const date=dateStr(new Date(year,month,day));
+    const records=state.records.filter(r=>r.date===date);
+    const t=totals(records);
+
+    const btn=element("button",undefined,"day");
+    if(date===selectedDay)btn.classList.add("selected");
+    if(date===today())btn.classList.add("today");
+
+    btn.appendChild(element("div",String(day)));
+
+    if(records.length){
+      if(t.income){
+        btn.appendChild(element("div","+"+t.income.toLocaleString(),"dayamount blue"));
+      }
+      if(t.expense){
+        btn.appendChild(element("div","−"+t.expense.toLocaleString(),"dayamount red"));
+      }
+    }
+
+    btn.onclick=()=>{
+      selectedDay=date;
+      renderCalendar();
+    };
+
+    root.appendChild(btn);
+  }
+
+  $("dayTitle").textContent=selectedDay.replaceAll("-","/")+" の記録";
+  renderList("dayRecords",sorted(state.records.filter(r=>r.date===selectedDay)));
+}
+
+async function addCategory(){
+  const type=$("categoryType").value;
+  const name=$("newCategory").value.trim();
+
+  if(!name){
+    alert("カテゴリ名を入力してください。");
+    return;
+  }
+
+  if(state.categories[type].includes(name)){
+    alert("すでに登録されています。");
+    return;
+  }
+
+  const next=clone();
+  next.categories[type].push(name);
+
+  if(await save(next)){
+    $("newCategory").value="";
+  }
+}
+
+async function deleteCategory(type,name){
+  if(state.categories[type].length<=1){
+    alert("カテゴリは最低1つ必要です。");
+    return;
+  }
+
+  if(state.records.some(r=>r.type===type && r.category===name)){
+    alert("記録で使用されているカテゴリは削除できません。");
+    return;
+  }
+
+  if(!confirm(name+"を削除しますか？"))return;
+
+  const next=clone();
+  next.categories[type]=next.categories[type].filter(c=>c!==name);
+  await save(next);
+}
+
+function renderCategories(){
+  const type=$("categoryType").value;
+  const root=$("categoryList");
+  root.replaceChildren();
+
+  state.categories[type].forEach(name=>{
+    const row=element("div",undefined,"category");
+    const del=element("button","削除");
+    del.onclick=()=>deleteCategory(type,name);
+    row.append(element("span",name),del);
+    root.appendChild(row);
+  });
+}
+
+function backup(){
+  if(!ready || busy)return;
+
+  const data={
+    app:"MONEY LOG",
+    version:1,
+    exportedAt:new Date().toISOString(),
+    state
+  };
+
+  const blob=new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="money-log-backup-"+today()+".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+$("restoreFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  e.target.value="";
+  if(!file || !ready || busy)return;
+
+  try{
+    const data=JSON.parse(await file.text());
+
+    if(data.app!=="MONEY LOG" ||
+       data.version!==1 ||
+       !validState(data.state)){
+      throw new Error("Invalid backup");
+    }
+
+    if(!confirm("現在のデータをバックアップの内容で置き換えますか？")){
+      return;
+    }
+
+    if(await save(data.state)){
+      editingId=null;
+      setType("expense");
+      alert("復元が完了しました。");
+      show("home");
+    }
+  }catch(e){
+    alert("バックアップファイルを読み込めませんでした。");
+  }
+});
+
+function render(){
+  renderHome();
+  renderCalendar();
+  renderList("allRecords",sorted(state.records));
+  renderCategories();
+}
+
+async function init(){
+  try{
+    db=await openDB();
+    const saved=await readState();
+
+    if(saved!==undefined){
+      if(!validState(saved)){
+        throw new Error("Invalid stored data");
+      }
+      state=saved;
+    }
+
+    ready=true;
+    $("status").textContent="";
+  }catch(e){
+    $("status").textContent="データ保存機能を利用できません。Safariの設定を確認してください。";
+  }
+
+  $("entryDate").value=today();
+  setType("expense");
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
